@@ -4,7 +4,7 @@
 
 PulseWallet is a production-grade fintech platform that combines **Indian-context personal financial planning** (RBI Account Aggregator, AMFI mutual funds, CIBIL credit tracking, Section 80C tax planning) with an **intelligent transaction fraud detection sentinel** and a **conversational AI financial copilot**.
 
-Built with a high-performance **Spring Boot 4 / Java 25** core, a **Python FastAPI ML engine**, and a sleek **React 18 / Vite** frontend with GPU-accelerated financial ambient themes.
+Built with a high-performance **Spring Boot 4 / Java 25** core, a **Python FastAPI ML engine**, and a sleek **React 19 / Vite** frontend with GPU-accelerated financial ambient themes.
 
 ---
 
@@ -69,7 +69,7 @@ Built with a high-performance **Spring Boot 4 / Java 25** core, a **Python FastA
 
 ```text
                +----------------------------------------+
-               |        React 18 + Vite Frontend        |
+               |        React 19 + Vite Frontend        |
                |      (Recharts, Web Speech, Canvas)    |
                +-------------------+--------------------+
                                    |
@@ -90,9 +90,9 @@ Built with a high-performance **Spring Boot 4 / Java 25** core, a **Python FastA
 
 | Layer | Technologies |
 |---|---|
-| **Frontend** | React 18, Vite, Recharts, Vanilla CSS Design System, Web Speech API |
+| **Frontend** | React 19, Vite, Recharts, Vanilla CSS Design System, Web Speech API |
 | **Backend API** | Java 25, Spring Boot 4.1.0, Spring Security (JWT), Spring Data JPA, Flyway Migrations |
-| **Machine Learning** | Python 3.12+, FastAPI, Uvicorn, Scikit-learn, XGBoost, Pandas |
+| **Machine Learning** | Python 3.11, FastAPI, Uvicorn, Scikit-learn, XGBoost, Pandas |
 | **Database** | PostgreSQL 17 / 18, Docker Compose |
 | **Tooling & Build** | Maven Wrapper (`mvnw`), npm, Docker |
 
@@ -107,10 +107,13 @@ To spin up all 4 services (PostgreSQL, Python FastAPI Fraud ML, Spring Boot Back
 # 1. Clone repository and copy environment configuration
 cp .env.example .env
 
-# 2. Build and run the entire multi-container stack
+# 2. Generate a unique key and set JWT_SECRET in .env
+openssl rand -base64 48
+
+# 3. Build and run the entire multi-container stack
 docker compose up -d --build
 
-# 3. Access applications:
+# 4. Access applications:
 # - Frontend Web App:     http://localhost (or http://localhost:80)
 # - Spring Boot API:      http://localhost:8080/api
 # - Actuator Health:      http://localhost:8080/actuator/health
@@ -132,9 +135,13 @@ For hardened staging and production cloud servers (AWS ECS, DigitalOcean, Render
 # Copy and customize production secrets (set strong JWT_SECRET and DB_PASSWORD)
 cp .env.production.example .env.production
 
+# Replace every placeholder before starting. Never use example credentials.
 # Launch with resource caps and production profile
 docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 ```
+
+For split Vercel/API/fraud-service deployments and the required environment
+variables, see [DEPLOYMENT.md](./DEPLOYMENT.md).
 
 ---
 
@@ -158,13 +165,13 @@ Set the required JWT secret and launch the backend:
 
 **Windows PowerShell:**
 ```powershell
-$env:JWT_SECRET = "4rGptm2fdDvHwcFiPlXj3bO3eAaQ0qhc+5aGnU/rIp36QSDiesK7PqvNPgj77jei"
+$env:JWT_SECRET = (openssl rand -base64 48)
 .\mvnw.cmd spring-boot:run
 ```
 
 **macOS / Linux:**
 ```bash
-export JWT_SECRET="4rGptm2fdDvHwcFiPlXj3bO3eAaQ0qhc+5aGnU/rIp36QSDiesK7PqvNPgj77jei"
+export JWT_SECRET="$(openssl rand -base64 48)"
 ./mvnw spring-boot:run
 ```
 *The backend starts at `http://localhost:8080` and automatically runs Flyway migrations up to V16.*
@@ -197,9 +204,9 @@ npm run dev
 # 2. Run with production profile
 $env:SPRING_PROFILES_ACTIVE = "prod"
 $env:DATABASE_URL = "jdbc:postgresql://localhost:5432/pulsewallet_db"
-$env:DB_USERNAME = "pulsewallet"
-$env:DB_PASSWORD = "pulsewallet"
-$env:JWT_SECRET = "4rGptm2fdDvHwcFiPlXj3bO3eAaQ0qhc+5aGnU/rIp36QSDiesK7PqvNPgj77jei"
+$env:DB_USERNAME = Read-Host "Database username"
+$env:DB_PASSWORD = Read-Host "Database password"
+$env:JWT_SECRET = (openssl rand -base64 48)
 java -jar target/pulsewallet-0.0.1-SNAPSHOT.jar
 ```
 
