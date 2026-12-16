@@ -28,7 +28,6 @@ import com.pulsewallet.pulsewallet.entity.CreditCard;
 import com.pulsewallet.pulsewallet.exception.ResourceNotFoundException;
 import com.pulsewallet.pulsewallet.repository.CreditCardRepository;
 import com.pulsewallet.pulsewallet.repository.UserRepository;
-import com.pulsewallet.pulsewallet.service.cardid.LocalBinCatalogueProvider;
 
 /**
  * Service for parsing credit card statement PDFs and extracting statement metadata.

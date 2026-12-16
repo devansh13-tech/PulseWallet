@@ -18,7 +18,6 @@ import com.pulsewallet.pulsewallet.entity.User;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@SuppressWarnings("null")
 class NotificationRepositoryTest {
 
         @Autowired

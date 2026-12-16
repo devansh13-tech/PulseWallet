@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 import com.pulsewallet.pulsewallet.entity.TransactionType;
-import com.pulsewallet.pulsewallet.repository.TransactionRepository;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

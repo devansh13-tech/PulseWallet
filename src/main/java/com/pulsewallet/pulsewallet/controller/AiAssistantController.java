@@ -25,6 +25,7 @@ public class AiAssistantController {
     public ApiResponse<AiChatResponse> chat(
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody AiChatRequest request) {
-        return ApiResponse.ok(aiService.processMessage(principal != null ? principal.getId() : 1L, request));
+        Long userId = (principal != null) ? principal.getId() : 1L;
+        return ApiResponse.ok(aiService.processMessage(userId, request));
     }
 }

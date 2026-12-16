@@ -1,23 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { aiAssistantApi, bankIngestionApi } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
+import { aiAssistantApi, bankIngestionApi } from '../lib/api';
 import './PulseAiAssistant.css';
-
-const SAMPLE_PROMPTS = [
-  'Can I afford a bike EMI?',
-  'Why was my spending high in September?',
-  'How do I reach my BMW goal sooner?',
-  'spent 450 on lunch at Haldirams',
-];
 
 export default function PulseAiAssistant() {
   const { isAuthenticated } = useAuth();
+
   const [isOpen, setIsOpen] = useState(false);
-  const [language, setLanguage] = useState('en'); // en, hi, mr
+  const [showKeyModal, setShowKeyModal] = useState(false);
+  const [geminiApiKey, setGeminiApiKey] = useState(
+    () => localStorage.getItem('gemini_api_key') || ''
+  );
+  const [language, setLanguage] = useState('en');
   const [messages, setMessages] = useState([
     {
       sender: 'ai',
-      text: 'Namaste! I am your **Pulse AI Financial Assistant**. Ask me anything about your EMI affordability, spending trends, or goal acceleration. You can also type natural entries like *"spent 450 on lunch"* to record transactions!',
+      text: 'Namaste! I am your **Pulse AI Financial Instructor & Wealth Copilot (Powered by Google Gemini)**. Grounded in Certified Financial Planning (CFP) principles, I can evaluate major purchase feasibility, Sinking Fund vs. EMI trade-offs, 50/30/20 budget diagnostics, or goal compounding. You can also type natural entries like *"spent 450 on lunch"* to record transactions!',
       timestamp: 'Just now',
     },
   ]);
@@ -26,7 +24,6 @@ export default function PulseAiAssistant() {
   const [stagedTxn, setStagedTxn] = useState(null);
   const [isRecording, setIsRecording] = useState(false);
 
-  if (!isAuthenticated) return null;
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
@@ -34,6 +31,8 @@ export default function PulseAiAssistant() {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isOpen]);
+
+  if (!isAuthenticated) return null;
 
   async function handleSendMessage(textToSend) {
     const text = (textToSend || inputValue).trim();
@@ -50,10 +49,12 @@ export default function PulseAiAssistant() {
     setLoading(true);
 
     try {
+      const storedKey = localStorage.getItem('gemini_api_key') || geminiApiKey || null;
       const response = await aiAssistantApi.chat({
         message: text,
         language,
         conversationHistory: messages.map((m) => `${m.sender}: ${m.text}`),
+        apiKey: storedKey ? storedKey.trim() : null,
       });
 
       const aiMsg = {
@@ -62,6 +63,7 @@ export default function PulseAiAssistant() {
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         quickPrompts: response.suggestedQuickPrompts,
         stagedTxn: response.stagedTransaction,
+        intent: response.intent,
       };
 
       if (response.stagedTransaction) {
@@ -99,6 +101,16 @@ export default function PulseAiAssistant() {
     } catch (err) {
       alert('Could not save transaction: ' + (err.message || 'Error'));
     }
+  }
+
+  function handleSaveGeminiKey() {
+    const trimmed = geminiApiKey.trim();
+    if (trimmed) {
+      localStorage.setItem('gemini_api_key', trimmed);
+    } else {
+      localStorage.removeItem('gemini_api_key');
+    }
+    setShowKeyModal(false);
   }
 
   function handleVoiceInput() {
@@ -143,8 +155,8 @@ export default function PulseAiAssistant() {
         title="Open Pulse AI Conversational Financial Assistant"
         id="pulse-ai-trigger"
       >
-        <div className="pulse-ai-trigger-icon">🤖</div>
-        <span className="pulse-ai-trigger-label">Ask Pulse AI</span>
+        <div className="pulse-ai-trigger-icon">✨</div>
+        <span className="pulse-ai-trigger-label">Ask Gemini AI</span>
         <span className="pulse-ai-live-beacon" />
       </button>
 
@@ -153,14 +165,26 @@ export default function PulseAiAssistant() {
         <div className="pulse-ai-chat-window" role="dialog" aria-modal="true" aria-label="Pulse AI Assistant">
           <div className="pulse-ai-header">
             <div className="pulse-ai-header-left">
-              <div className="pulse-ai-avatar">🤖</div>
+              <div className="pulse-ai-avatar">✨</div>
               <div>
-                <strong>Pulse AI Assistant</strong>
-                <span className="pulse-ai-status">● Live Data Connected</span>
+                <strong>Pulse AI (Google Gemini)</strong>
+                <span className="pulse-ai-status">
+                  {geminiApiKey ? '● Gemini Connected' : '● Smart Wealth Copilot'}
+                </span>
               </div>
             </div>
 
             <div className="pulse-ai-header-right">
+              {/* Gemini Key Config Toggle */}
+              <button
+                type="button"
+                className={`pulse-ai-key-btn ${geminiApiKey ? 'has-key' : ''}`}
+                onClick={() => setShowKeyModal(!showKeyModal)}
+                title="Google Gemini API Key Settings"
+              >
+                🔑 Key
+              </button>
+
               {/* Language Selector */}
               <div className="pulse-ai-lang-select">
                 <button
@@ -200,11 +224,62 @@ export default function PulseAiAssistant() {
             </div>
           </div>
 
+          {/* Inline Gemini Key Config Box */}
+          {showKeyModal && (
+            <div className="pulse-ai-gemini-box">
+              <div className="gemini-box-header">
+                <span>✨ Google Gemini Setup</span>
+                <button type="button" onClick={() => setShowKeyModal(false)}>✕</button>
+              </div>
+              <p className="gemini-box-desc">
+                Provide your Google Gemini API key to enable open-ended generative AI conversations.
+              </p>
+              <div className="gemini-box-input-row">
+                <input
+                  type="password"
+                  placeholder="Paste AIzaSy... API Key"
+                  value={geminiApiKey}
+                  onChange={(e) => setGeminiApiKey(e.target.value)}
+                />
+                <button type="button" onClick={handleSaveGeminiKey} className="gemini-save-btn">
+                  Save
+                </button>
+              </div>
+              <div className="gemini-box-links">
+                <a
+                  href="https://aistudio.google.com/app/apikey"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="gemini-get-link"
+                >
+                  Get free key at Google AI Studio ↗
+                </a>
+                {geminiApiKey && (
+                  <button
+                    type="button"
+                    className="gemini-clear-btn"
+                    onClick={() => {
+                      setGeminiApiKey('');
+                      localStorage.removeItem('gemini_api_key');
+                    }}
+                  >
+                    Clear Key
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="pulse-ai-body">
             {messages.map((m, idx) => (
               <div key={idx} className={`pulse-ai-bubble-row ${m.sender}`}>
-                {m.sender === 'ai' && <div className="pulse-ai-mini-avatar">🤖</div>}
+                {m.sender === 'ai' && <div className="pulse-ai-mini-avatar">✨</div>}
                 <div className="pulse-ai-bubble">
+                  {m.intent === 'GEMINI_AI_RESPONSE' && (
+                    <div className="gemini-badge">
+                      <span>✨ Google Gemini Flash</span>
+                    </div>
+                  )}
                   <div
                     className="pulse-ai-text"
                     style={{ whiteSpace: 'pre-line' }}
@@ -252,33 +327,49 @@ export default function PulseAiAssistant() {
 
             {loading && (
               <div className="pulse-ai-bubble-row ai">
-                <div className="pulse-ai-mini-avatar">🤖</div>
-                <div className="pulse-ai-bubble loading">
-                  <span className="dot-pulse" /> Pulse AI is calculating your live numbers…
+                <div className="pulse-ai-mini-avatar">✨</div>
+                <div className="pulse-ai-bubble loading-bubble">
+                  <div className="pulse-ai-typing">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                  <small style={{ color: '#6366f1', display: 'block', marginTop: '4px' }}>
+                    Gemini AI analyzing cash flow & options...
+                  </small>
                 </div>
               </div>
             )}
+
             <div ref={messagesEndRef} />
           </div>
 
           {/* Quick Prompts Bar */}
-          <div className="pulse-ai-samples">
-            <span className="samples-label">Try:</span>
-            {SAMPLE_PROMPTS.slice(0, 2).map((prompt, i) => (
-              <button
-                key={i}
-                type="button"
-                className="sample-prompt-pill"
-                onClick={() => handleSendMessage(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
+          <div className="pulse-ai-quick-bar">
+            <span className="quick-bar-label">Try:</span>
+            <button
+              type="button"
+              onClick={() => handleSendMessage('What should my plan for buying 2 lakh phone?')}
+            >
+              Plan 2 lakh phone purchase
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendMessage('Can I afford a bike EMI of ₹6,500?')}
+            >
+              Can I afford bike EMI?
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSendMessage('Why was my spending high in September?')}
+            >
+              Spending analysis
+            </button>
           </div>
 
-          {/* Input Bar */}
+          {/* Footer Input Form */}
           <form
-            className="pulse-ai-input-bar"
+            className="pulse-ai-footer"
             onSubmit={(e) => {
               e.preventDefault();
               handleSendMessage();
@@ -286,25 +377,21 @@ export default function PulseAiAssistant() {
           >
             <input
               type="text"
-              placeholder={
-                language === 'hi'
-                  ? 'पूछें: क्या मैं बाइक ईएमआई वहन कर सकता हूँ?'
-                  : language === 'mr'
-                  ? 'विचारा: मी बाईक ईएमआय घेऊ शकतो का?'
-                  : 'Ask about EMI, spending, or type "spent 450 on lunch"...'
-              }
+              placeholder="Ask about EMI, purchase plans, or 'spent 450 on lunch'..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               disabled={loading}
+              aria-label="Ask Pulse AI"
             />
 
             <button
               type="button"
-              className={`pulse-ai-mic-btn ${isRecording ? 'recording' : ''}`}
+              className={`pulse-ai-voice-btn ${isRecording ? 'recording' : ''}`}
               onClick={handleVoiceInput}
-              title="Voice input (Speech recognition)"
+              title={isRecording ? 'Listening...' : 'Voice input (Mic)'}
+              aria-label="Voice Input"
             >
-              🎤
+              🎙️
             </button>
 
             <button
@@ -312,6 +399,7 @@ export default function PulseAiAssistant() {
               className="pulse-ai-send-btn"
               disabled={loading || !inputValue.trim()}
               title="Send Message"
+              aria-label="Send Message"
             >
               ➔
             </button>

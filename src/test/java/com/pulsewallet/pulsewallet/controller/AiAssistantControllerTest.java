@@ -85,4 +85,31 @@ class AiAssistantControllerTest {
                 .andExpect(jsonPath("$.data.reply").value("You have comfortable headroom for a ₹6,500 bike EMI."))
                 .andExpect(jsonPath("$.data.language").value("en"));
     }
+
+    @Test
+    void chat_answersAffordabilityQuestionWithMessagePayload() throws Exception {
+        UserPrincipal principal = createPrincipal(1L);
+        AiChatResponse response = new AiChatResponse(
+                "You have comfortable headroom for a ₹6,500 bike EMI.",
+                "en",
+                "AFFORDABILITY_CHECK",
+                List.of("Compare 2-wheeler loan interest rates", "Impact on monthly savings"),
+                null);
+
+        when(aiService.processMessage(anyLong(), any())).thenReturn(response);
+
+        mockMvc.perform(post("/api/ai/assistant/chat")
+                .with(authentication(new UsernamePasswordAuthenticationToken(principal, null, principal.getAuthorities())))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "message": "Can I afford a bike EMI of Rs 6,500?",
+                            "language": "en"
+                        }
+                        """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.reply").value("You have comfortable headroom for a ₹6,500 bike EMI."))
+                .andExpect(jsonPath("$.data.language").value("en"));
+    }
 }

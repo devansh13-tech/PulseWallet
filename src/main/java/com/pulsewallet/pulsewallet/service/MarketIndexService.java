@@ -9,7 +9,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -270,14 +269,12 @@ public class MarketIndexService {
         if (timestamps.isArray() && quotes.isArray()) {
             DateTimeFormatter formatter = getFormatterForRange(range);
             int size = Math.min(timestamps.size(), quotes.size());
-            BigDecimal lastValidPrice = currentPrice;
 
             for (int i = 0; i < size; i++) {
                 JsonNode quoteVal = quotes.get(i);
                 if (quoteVal != null && !quoteVal.isNull() && quoteVal.isNumber()) {
                     long ts = timestamps.get(i).asLong();
                     BigDecimal price = BigDecimal.valueOf(quoteVal.asDouble()).setScale(2, RoundingMode.HALF_UP);
-                    lastValidPrice = price;
                     ZonedDateTime zdt = Instant.ofEpochSecond(ts).atZone(IST_ZONE);
                     String label = zdt.format(formatter);
 

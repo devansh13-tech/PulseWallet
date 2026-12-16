@@ -9,20 +9,15 @@ import org.springframework.stereotype.Service;
 
 import com.pulsewallet.pulsewallet.dto.FinancialHubDtos.*;
 import com.pulsewallet.pulsewallet.entity.LinkedPaymentAccount;
-import com.pulsewallet.pulsewallet.repository.CreditCardRepository;
 import com.pulsewallet.pulsewallet.repository.LinkedPaymentAccountRepository;
 
 @Service
 public class FinancialHubService {
 
     private final LinkedPaymentAccountRepository accountRepository;
-    private final CreditCardRepository creditCardRepository;
 
-    public FinancialHubService(
-            LinkedPaymentAccountRepository accountRepository,
-            CreditCardRepository creditCardRepository) {
+    public FinancialHubService(LinkedPaymentAccountRepository accountRepository) {
         this.accountRepository = accountRepository;
-        this.creditCardRepository = creditCardRepository;
     }
 
     public ProactiveInsightsResponse getProactiveInsights(Long userId) {

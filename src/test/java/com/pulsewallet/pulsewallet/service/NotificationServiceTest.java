@@ -23,7 +23,6 @@ import com.pulsewallet.pulsewallet.repository.UserRepository;
 import com.pulsewallet.pulsewallet.support.TestEntities;
 
 @ExtendWith(MockitoExtension.class)
-@SuppressWarnings("null")
 class NotificationServiceTest {
 
     private static final Long OWNER_ID = 1L;
