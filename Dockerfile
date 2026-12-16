@@ -44,6 +44,6 @@ EXPOSE 8080
 
 # Production Health Check
 HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost:8080/actuator/health || exit 1
+  CMD-SHELL wget --quiet --tries=1 --spider "http://localhost:${PORT:-${SERVER_PORT:-8080}}/actuator/health" || exit 1
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar app.jar"]

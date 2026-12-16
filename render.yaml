@@ -1,0 +1,74 @@
+services:
+  - type: pserv
+    name: pulsewallet-fraud
+    runtime: docker
+    region: singapore
+    plan: 0.5c-512mb
+    branch: main
+    autoDeployTrigger: off
+    dockerContext: ./fraud-detection
+    dockerfilePath: ./fraud-detection/Dockerfile
+    envVars:
+      - key: PORT
+        value: 8000
+      - key: FRAUD_SCORE_THRESHOLD
+        value: 0.5
+
+  - type: web
+    name: pulsewallet-api
+    runtime: docker
+    region: singapore
+    plan: 1c-2g
+    branch: main
+    autoDeployTrigger: off
+    dockerContext: .
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: PORT
+        value: 10000
+      - key: JAVA_OPTS
+        value: -Xmx1200m -Xms256m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: pulsewallet-db
+          property: connectionString
+      - key: DB_NAME
+        fromDatabase:
+          name: pulsewallet-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: pulsewallet-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: pulsewallet-db
+          property: password
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://pulsewallet-wheat.vercel.app
+      - key: FRAUD_API_URL
+        fromService:
+          type: pserv
+          name: pulsewallet-fraud
+          property: hostport
+      - key: DB_POOL_MAX
+        value: 5
+      - key: DB_POOL_MIN
+        value: 1
+      - key: FRAUD_API_MAX_RETRIES
+        value: 2
+      - key: FRAUD_SCORE_THRESHOLD
+        value: 0.5
+
+databases:
+  - name: pulsewallet-db
+    region: singapore
+    plan: 0.1c-256mb
+    databaseName: pulsewallet
+    user: pulsewallet
+    ipAllowList: []

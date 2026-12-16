@@ -1,17 +1,16 @@
 /**
  * Centralized API client for PulseWallet.
  *
- * Reads the backend URL from the VITE_API_BASE_URL environment variable
- * with a sensible localhost fallback. Every authenticated request attaches
- * the stored JWT as a Bearer token. 401 responses clear the token and
- * redirect to the login page.
+ * Reads the backend URL from VITE_API_BASE_URL. Development defaults to the
+ * local Spring server; production defaults to same-origin. Every authenticated
+ * request attaches the stored JWT as a Bearer token. 401 responses clear the
+ * token and redirect to the login page.
  */
 
-const BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080').replace(
-    /\/$/,
-    '',
-  );
+const BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL ??
+  (import.meta.env.DEV ? 'http://localhost:8080' : '')
+).replace(/\/$/, '');
 
 const TOKEN_KEY = 'pw_token';
 

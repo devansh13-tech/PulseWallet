@@ -178,6 +178,24 @@ class FraudDetectionServiceTest {
         mockServer.verify();
     }
 
+    @Test
+    void checkFraud_supportsPrivateServiceHostPortWithoutScheme() {
+        RestClient.Builder privateServiceBuilder = RestClient.builder();
+        MockRestServiceServer privateServiceServer = MockRestServiceServer.bindTo(privateServiceBuilder).build();
+        FraudDetectionService privateService = new FraudDetectionService(privateServiceBuilder, "fraud.internal:8000", 0);
+
+        privateServiceServer.expect(MockRestRequestMatchers.requestTo("http://fraud.internal:8000/fraud-check"))
+                .andExpect(MockRestRequestMatchers.method(HttpMethod.POST))
+                .andRespond(MockRestResponseCreators.withSuccess(
+                        "{\"is_fraud\":false,\"fraud_probability\":0.01,\"risk_score\":1.0,\"risk_level\":\"LOW\"}",
+                        MediaType.APPLICATION_JSON));
+
+        FraudCheckResponse response = privateService.checkFraud(sampleRequest());
+
+        assertThat(response.isFraud()).isFalse();
+        privateServiceServer.verify();
+    }
+
     private FraudCheckRequest sampleRequest() {
         return new FraudCheckRequest(
                 0.0,

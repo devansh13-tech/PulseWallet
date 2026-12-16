@@ -27,9 +27,16 @@ public class FraudDetectionService {
             @Value("${fraud.api.max-retries:2}") int maxRetries) {
 
         this.restClient = restClientBuilder
-                .baseUrl(fraudApiUrl)
+                .baseUrl(normalizeBaseUrl(fraudApiUrl))
                 .build();
         this.maxRetries = Math.max(0, maxRetries);
+    }
+
+    private static String normalizeBaseUrl(String fraudApiUrl) {
+        if (fraudApiUrl.startsWith("http://") || fraudApiUrl.startsWith("https://")) {
+            return fraudApiUrl;
+        }
+        return "http://" + fraudApiUrl;
     }
 
     public FraudCheckResponse checkFraud(FraudCheckRequest request) {

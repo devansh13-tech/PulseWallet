@@ -11,9 +11,9 @@ services:
     container_name: pulsewallet-postgres-prod
     restart: always
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USERNAME}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in .env.production}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in .env.production}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.production}
     volumes:
       - pulsewallet-pgdata-prod:/var/lib/postgresql/data
     networks:
@@ -72,13 +72,31 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: prod
       SERVER_PORT: 8080
-      DATABASE_URL: ${DATABASE_URL:-jdbc:postgresql://postgres:5432/${DB_NAME}}
-      DB_USERNAME: ${DB_USERNAME}
-      DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
-      FRAUD_API_URL: http://fraud-detection:8000
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      DATABASE_URL: ${DATABASE_URL:-jdbc:postgresql://postgres:5432/${DB_NAME:?Set DB_NAME in .env.production}}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env.production}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.production}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.production}
+      FRAUD_API_URL: ${FRAUD_API_URL:-http://fraud-detection:8000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:?Set CORS_ALLOWED_ORIGINS}
       PULSEWALLET_BASE_CURRENCY: ${PULSEWALLET_BASE_CURRENCY:-INR}
+      PULSEWALLET_EXCHANGE_RATE_CACHE_MS: ${PULSEWALLET_EXCHANGE_RATE_CACHE_MS:-1800000}
+      EXCHANGE_RATE_BASE_URL: ${EXCHANGE_RATE_BASE_URL:-https://open.er-api.com/v6/latest}
+      FRAUD_API_CONNECT_TIMEOUT_MS: ${FRAUD_API_CONNECT_TIMEOUT_MS:-3000}
+      FRAUD_API_READ_TIMEOUT_MS: ${FRAUD_API_READ_TIMEOUT_MS:-5000}
+      FRAUD_API_MAX_RETRIES: ${FRAUD_API_MAX_RETRIES:-2}
+      FRAUD_SCORE_THRESHOLD: ${FRAUD_SCORE_THRESHOLD:-0.50}
+      DB_POOL_MAX: ${DB_POOL_MAX:-5}
+      DB_POOL_MIN: ${DB_POOL_MIN:-1}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-1.5-flash}
+      GEMINI_BASE_URL: ${GEMINI_BASE_URL:-https://generativelanguage.googleapis.com/v1beta}
+      PULSEWALLET_BANK_SYNC_AA_CLIENT_ID: ${PULSEWALLET_BANK_SYNC_AA_CLIENT_ID:-}
+      PULSEWALLET_BANK_SYNC_AA_CLIENT_SECRET: ${PULSEWALLET_BANK_SYNC_AA_CLIENT_SECRET:-}
+      PULSEWALLET_BANK_SYNC_AA_BASE_URL: ${PULSEWALLET_BANK_SYNC_AA_BASE_URL:-}
+      CARD_BIN_LOOKUP_URL: ${CARD_BIN_LOOKUP_URL:-}
+      CARD_BIN_LOOKUP_API_KEY: ${CARD_BIN_LOOKUP_API_KEY:-}
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: ${SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE:-10MB}
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: ${SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE:-11MB}
       JAVA_OPTS: "-Xmx768m -Xms256m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError"
     networks:
       - pulsewallet-prod-net
